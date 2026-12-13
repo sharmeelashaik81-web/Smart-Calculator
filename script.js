@@ -14,9 +14,7 @@ updateDisplay();
 
 function appendOperator(operator) {
 if (!expression) {
-if (operator === "-") {
-expression = "-";
-}
+if (operator === "-") expression = "-";
 updateDisplay();
 return;
 }
@@ -47,8 +45,10 @@ updateDisplay();
 }
 
 function percentage() {
+if (expression) {
 expression += "%";
 updateDisplay();
+}
 }
 
 function toggleSign() {
@@ -63,7 +63,7 @@ function calculate() {
 if (!expression) return;
 
 try {
-    let result = evaluateExpression(expression);
+    const result = evaluateExpression(expression);
 
     if (!Number.isFinite(result)) {
         throw new Error("Invalid calculation");
@@ -81,20 +81,39 @@ try {
 }
 
 function evaluateExpression(input) {
-let tokens = input.match(/\d*.?\d+%?|[+-*/()]|./g);
+let tokens = input.match(/\d*.?\d+%?|[()+-*/]/g);
 
-if (!tokens) throw new Error("Invalid");
+if (!tokens || tokens.join("") !== input) {
+    throw new Error("Invalid input");
+}
 
-tokens = tokens.map(token => token.trim()).filter(Boolean);
+// Automatic multiplication for brackets
+let prepared = [];
 
+for (let i = 0; i < tokens.length; i++) {
+    const current = tokens[i];
+    const previous = prepared[prepared.length - 1];
+
+    if (
+        previous &&
+        (current === "(" && (/[\d)%]/.test(previous)) ||
+        (/\d/.test(current[0]) && (previous === ")" || previous.endsWith("%")))
+    ) {
+        prepared.push("*");
+    }
+
+    prepared.push(current);
+}
+
+tokens = prepared;
 let position = 0;
 
 function parseExpression() {
     let value = parseTerm();
 
     while (tokens[position] === "+" || tokens[position] === "-") {
-        let operator = tokens[position++];
-        let next = parseTerm();
+        const operator = tokens[position++];
+        const next = parseTerm();
 
         value = operator === "+" ? value + next : value - next;
     }
@@ -106,8 +125,8 @@ function parseTerm() {
     let value = parseFactor();
 
     while (tokens[position] === "*" || tokens[position] === "/") {
-        let operator = tokens[position++];
-        let next = parseFactor();
+        const operator = tokens[position++];
+        const next = parseFactor();
 
         value = operator === "*" ? value * next : value / next;
     }
@@ -116,7 +135,7 @@ function parseTerm() {
 }
 
 function parseFactor() {
-    let token = tokens[position++];
+    const token = tokens[position++];
 
     if (token === "+") return parseFactor();
     if (token === "-") return -parseFactor();
@@ -129,20 +148,20 @@ function parseFactor() {
         if (tokens[position++] !== ")") {
             throw new Error("Missing bracket");
         }
-    } else if (/^\d*\.?\d+%?$/.test(token || "")) {
+    } else if (token && /^\d*\.?\d+%?$/.test(token)) {
         value = parseFloat(token);
 
         if (token.endsWith("%")) {
             value /= 100;
         }
     } else {
-        throw new Error("Invalid input");
+        throw new Error("Invalid expression");
     }
 
     return value;
 }
 
-let result = parseExpression();
+const result = parseExpression();
 
 if (position !== tokens.length) {
     throw new Error("Invalid expression");
@@ -152,14 +171,13 @@ return result;
 
 }
 
-updateDisplay();
-
+// Keyboard support
 document.addEventListener("keydown", function(event) {
 const key = event.key;
 
 if (/^[0-9.]$/.test(key)) {
     appendNumber(key);
-} else if (key === "+" || key === "-" || key === "*" || key === "/") {
+} else if (["+", "-", "*", "/"].includes(key)) {
     appendOperator(key);
 } else if (key === "Enter" || key === "=") {
     event.preventDefault();
@@ -175,3 +193,5 @@ if (/^[0-9.]$/.test(key)) {
 }
 
 });
+
+updateDisplay();

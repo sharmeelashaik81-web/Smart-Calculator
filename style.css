@@ -2,7 +2,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: 'Segoe UI', sans-serif;
+  font-family: 'Segoe UI', Arial, sans-serif;
   }
 
 body {
@@ -18,14 +18,14 @@ padding: 20px;
 width: 100%;
 max-width: 360px;
 padding: 25px;
-border-radius: 25px;
+border-radius: 24px;
 background: #1e1b35;
-box-shadow: 0 15px 40px rgba(0, 0, 0, 0.45);
 border: 1px solid rgba(255,255,255,0.1);
+box-shadow: 0 15px 40px rgba(0,0,0,0.45);
 }
 
 h2 {
-color: #ffffff;
+color: white;
 text-align: center;
 margin-bottom: 22px;
 font-size: 24px;
@@ -33,10 +33,10 @@ font-size: 24px;
 
 .display-area {
 background: #111025;
-border-radius: 15px;
+border-radius: 14px;
 padding: 15px;
 margin-bottom: 20px;
-min-height: 95px;
+min-height: 90px;
 display: flex;
 flex-direction: column;
 justify-content: flex-end;
@@ -64,43 +64,46 @@ font-weight: 600;
 .buttons {
 display: grid;
 grid-template-columns: repeat(4, 1fr);
-gap: 11px;
+gap: 10px;
 }
 
 button {
-height: 58px;
+height: 56px;
 border: none;
-border-radius: 14px;
+border-radius: 13px;
 background: #302b4d;
 color: white;
-font-size: 20px;
+font-size: 19px;
 font-weight: 600;
 cursor: pointer;
 transition: 0.2s;
 }
 
 button:active {
-transform: scale(0.94);
+transform: scale(0.95);
 }
 
 button:hover {
-background: #40395f;
+filter: brightness(1.2);
 }
 
 .function {
 background: #49366d;
-color: #d9c5ff;
+color: #e0d0ff;
 }
 
 .operator {
 background: #5940a0;
-color: white;
 }
 
 .equal {
-grid-column: span 3;
 background: linear-gradient(135deg, #8b5cf6, #5b7cfa);
-color: white;
+grid-row: span 2;
+height: auto;
+}
+
+.zero {
+grid-column: span 2;
 }
 
 @media (max-width: 400px) {
@@ -109,8 +112,7 @@ padding: 18px;
 }
 
 button {
-    height: 53px;
-    font-size: 18px;
+    height: 52px;
 }
 
 }

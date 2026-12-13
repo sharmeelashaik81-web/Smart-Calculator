@@ -14,6 +14,7 @@ Technologies Used:
 Project Files:
 - "index.html" – Structure
 - "style.css" – Styling
+ live demo:https://sharmeelashaik81-web.github.io/Smart-Calculator/
 - "script.js" – Calculator functionality
 Author":-
 Shaik Sharmeela Begum

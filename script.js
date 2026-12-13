@@ -17,9 +17,8 @@ function appendNumber(number) {
     }
 
     if (number === ".") {
-        const lastNumber = currentInput.match(/(\d+\.?\d*|\.\d+)$/);
-        if (lastNumber && lastNumber[0].includes(".")) return;
-        if (!lastNumber) currentInput += "0";
+        const parts = currentInput.split(/[+\-*/()%]/);
+        if (parts[parts.length - 1].includes(".")) return;
     }
 
     if (currentInput === "0" && number !== ".") {
@@ -33,16 +32,12 @@ function appendNumber(number) {
 
 // Operators
 function appendOperator(op) {
-    if (shouldReset) shouldReset = false;
+    if (currentInput === "Error") return;
 
-    if (currentInput === "Error") currentInput = "0";
+    shouldReset = false;
 
-    if (/[+\-*/.]$/.test(currentInput)) {
-        if (op === "-" && /[+*/]$/.test(currentInput)) {
-            currentInput += op;
-        } else {
-            currentInput = currentInput.slice(0, -1) + op;
-        }
+    if (/[+\-*/]$/.test(currentInput)) {
+        currentInput = currentInput.slice(0, -1) + op;
     } else {
         currentInput += op;
     }
@@ -57,117 +52,119 @@ function appendBracket(bracket) {
         shouldReset = false;
     }
 
-    if (currentInput === "0") {
-        currentInput = bracket;
+    if (bracket === "(") {
+        if (currentInput === "0") {
+            currentInput = "(";
+        } else if (/[0-9)%]$/.test(currentInput)) {
+            currentInput += "*(";
+        } else {
+            currentInput += "(";
+        }
     } else {
-        currentInput += bracket;
+        currentInput += ")";
     }
 
     updateDisplay();
 }
 
-// BODMAS calculation without eval()
-function evaluateExpression(expression) {
-    const tokens = expression.match(
-        /\d*\.?\d+|[()+\-*/]/g
-    );
-
-    if (!tokens || tokens.join("") !== expression.replace(/\s/g, "")) {
-        throw new Error("Invalid expression");
+// Percentage
+function percentage() {
+    if (/[0-9)]$/.test(currentInput)) {
+        currentInput += "%";
+        updateDisplay();
     }
+}
 
-    let position = 0;
+// Expression evaluation
+function calculate() {
+    try {
+        let expression = currentInput;
 
-    function factor() {
-        const token = tokens[position];
-
-        if (token === "+") {
-            position++;
-            return factor();
+        if (!/^[0-9+\-*/().%\s]+$/.test(expression)) {
+            throw new Error("Invalid");
         }
 
-        if (token === "-") {
-            position++;
-            return -factor();
-        }
+        const tokens = expression.match(/\d*\.?\d+|[+\-*/()%]/g);
+        if (!tokens) throw new Error("Invalid");
 
-        if (token === "(") {
-            position++;
-            const value = expressionPart();
+        let position = 0;
 
-            if (tokens[position] !== ")") {
-                throw new Error("Missing bracket");
+        function parseExpression() {
+            let value = parseTerm();
+
+            while (tokens[position] === "+" || tokens[position] === "-") {
+                let op = tokens[position++];
+                let right = parseTerm();
+                value = op === "+" ? value + right : value - right;
             }
 
-            position++;
             return value;
         }
 
-        if (token !== undefined && !isNaN(Number(token))) {
-            position++;
-            return Number(token);
-        }
+        function parseTerm() {
+            let value = parseFactor();
 
-        throw new Error("Invalid number");
-    }
+            while (tokens[position] === "*" || tokens[position] === "/") {
+                let op = tokens[position++];
+                let right = parseFactor();
 
-    function term() {
-        let value = factor();
+                if (op === "/" && right === 0) {
+                    throw new Error("Divide by zero");
+                }
 
-        while (tokens[position] === "*" || tokens[position] === "/") {
-            const op = tokens[position++];
-            const next = factor();
-
-            if (op === "*") {
-                value *= next;
-            } else {
-                if (next === 0) throw new Error("Division by zero");
-                value /= next;
+                value = op === "*" ? value * right : value / right;
             }
+
+            return value;
         }
 
-        return value;
-    }
+        function parseFactor() {
+            let value;
 
-    function expressionPart() {
-        let value = term();
+            if (tokens[position] === "-") {
+                position++;
+                value = -parseFactor();
+            } else if (tokens[position] === "+") {
+                position++;
+                value = parseFactor();
+            } else if (tokens[position] === "(") {
+                position++;
+                value = parseExpression();
 
-        while (tokens[position] === "+" || tokens[position] === "-") {
-            const op = tokens[position++];
-            const next = term();
+                if (tokens[position] !== ")") {
+                    throw new Error("Bracket error");
+                }
 
-            value = op === "+" ? value + next : value - next;
+                position++;
+            } else {
+                value = Number(tokens[position++]);
+                if (Number.isNaN(value)) throw new Error("Invalid");
+            }
+
+            while (tokens[position] === "%") {
+                position++;
+                value = value / 100;
+            }
+
+            return value;
         }
 
-        return value;
-    }
+        const result = parseExpression();
 
-    const result = expressionPart();
-
-    if (position !== tokens.length || !Number.isFinite(result)) {
-        throw new Error("Invalid expression");
-    }
-
-    return result;
-}
-
-// Calculate
-function calculate() {
-    try {
-        const expression = currentInput;
-        const result = evaluateExpression(expression);
+        if (position !== tokens.length || !Number.isFinite(result)) {
+            throw new Error("Invalid");
+        }
 
         history.textContent = expression + " =";
         currentInput = String(Number(result.toFixed(8)));
         shouldReset = true;
+        updateDisplay();
 
     } catch (error) {
         currentInput = "Error";
         shouldReset = true;
-        history.textContent = error.message;
+        updateDisplay();
     }
-
-    updateDisplay();
 }
 
 // Clear
@@ -191,37 +188,11 @@ function deleteLast() {
     updateDisplay();
 }
 
-// Percentage: converts the last number to percentage
-function percentage() {
-    if (shouldReset || currentInput === "Error") return;
-
-    currentInput = currentInput.replace(
-        /(\d*\.?\d+)$/,
-        number => String(Number(number) / 100)
-    );
-
-    updateDisplay();
-}
-
-// Toggle sign of the last number
+// Change sign
 function toggleSign() {
-    if (currentInput === "0" || currentInput === "Error") return;
+    if (currentInput === "0") return;
 
-    const match = currentInput.match(/(\d*\.?\d+)$/);
-
-    if (match) {
-        const number = match[0];
-        const start = match.index;
-        const before = currentInput.slice(0, start);
-
-        if (before.endsWith("-") && 
-            (before.length === 1 || /[+\-*/(]$/.test(before.slice(0, -1)))) {
-            currentInput = before.slice(0, -1) + number;
-        } else {
-            currentInput = before + "(-" + number + ")";
-        }
-    }
-
+    currentInput = "-(" + currentInput + ")";
     updateDisplay();
 }
 
@@ -229,24 +200,14 @@ function toggleSign() {
 document.addEventListener("keydown", function(event) {
     const key = event.key;
 
-    if (key >= "0" && key <= "9") {
-        appendNumber(key);
-    } else if (key === ".") {
-        appendNumber(".");
-    } else if (["+", "-", "*", "/"].includes(key)) {
-        appendOperator(key);
-    } else if (key === "(" || key === ")") {
-        appendBracket(key);
-    } else if (key === "Enter" || key === "=") {
-        event.preventDefault();
-        calculate();
-    } else if (key === "Backspace") {
-        deleteLast();
-    } else if (key === "Escape") {
-        clearDisplay();
-    } else if (key === "%") {
-        percentage();
-    }
+    if (key >= "0" && key <= "9") appendNumber(key);
+    else if (key === ".") appendNumber(".");
+    else if (["+", "-", "*", "/"].includes(key)) appendOperator(key);
+    else if (key === "(" || key === ")") appendBracket(key);
+    else if (key === "%") percentage();
+    else if (key === "Enter" || key === "=") calculate();
+    else if (key === "Backspace") deleteLast();
+    else if (key === "Escape") clearDisplay();
 });
 
-updateDisplay();
+

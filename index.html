@@ -1,52 +1,50 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Calculator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Calculator</title>
     <link rel="stylesheet" href="style.css">
-</head>
-<body>
-   <div class="calculator">
-    <div class="top">
-            <h2>Calculator</h2>
-            <span>Smart Calculator </span>
-        </div>
-        <div class="display">
-            <div id="history"></div>
-            <input type="text" id="display" value="0" readonly>
-        </div>
-       <div class="buttons">
- onclick="clearDisplay()">AC</button>
-            <button class="special" onclick="deleteLast()">DEL</button>
-            <button class="special" onclick="percentage()">%</button>
-<button class="special" onclick="appendBracket('(')">(</button>
-<button class="special" onclick="appendBracket(')')">)</button>
-            <button class="operator" onclick="appendOperator('/')">÷</button>
+</head>
+<body><div class="calculator">
+    <h2>Smart Calculator</h2>
 
-            <button onclick="appendNumber('7')">7</button>
-            <button onclick="appendNumber('8')">8</button>
-            <button onclick="appendNumber('9')">9</button>
-            <button class="operator" onclick="appendOperator('*')">×</button>
+    <div class="display-area">
+        <div id="history"></div>
+        <input type="text" id="display" value="0" readonly>
+    </div>
 
-            <button onclick="appendNumber('4')">4</button>
-            <button onclick="appendNumber('5')">5</button>
-            <button onclick="appendNumber('6')">6</button>
-            <button class="operator" onclick="appendOperator('-')">−</button>
+    <div class="buttons">
+        <button class="function" onclick="clearDisplay()">AC</button>
+        <button class="function" onclick="deleteLast()">DEL</button>
+        <button class="function" onclick="appendBracket('(')">(</button>
+        <button class="function" onclick="appendBracket(')')">)</button>
 
-            <button onclick="appendNumber('1')">1</button>
-            <button onclick="appendNumber('2')">2</button>
-            <button onclick="appendNumber('3')">3</button>
-            <button class="operator" onclick="appendOperator('+')">+</button>
+        <button class="function" onclick="percentage()">%</button>
+        <button class="operator" onclick="appendOperator('/')">÷</button>
+        <button onclick="appendNumber('7')">7</button>
+        <button onclick="appendNumber('8')">8</button>
 
-            <button class="special" onclick="toggleSign()">+/-</button>
-            <button onclick="appendNumber('0')">0</button>
-            <button onclick="appendNumber('.')">.</button>
-            <button class="equal" onclick="calculate()">=</button>
-        </div>
-       <div class="footer">
-        </div>
-    </div>
-    <script src="script.js"></script>
+        <button onclick="appendNumber('9')">9</button>
+        <button class="operator" onclick="appendOperator('*')">×</button>
+        <button onclick="appendNumber('4')">4</button>
+        <button onclick="appendNumber('5')">5</button>
+
+        <button onclick="appendNumber('6')">6</button>
+        <button class="operator" onclick="appendOperator('-')">−</button>
+        <button onclick="appendNumber('1')">1</button>
+        <button onclick="appendNumber('2')">2</button>
+
+        <button onclick="appendNumber('3')">3</button>
+        <button class="operator" onclick="appendOperator('+')">+</button>
+        <button onclick="appendNumber('0')">0</button>
+        <button onclick="appendNumber('.')">.</button>
+
+        <button class="function" onclick="toggleSign()">+/−</button>
+        <button class="equal" onclick="calculate()">=</button>
+    </div>
+</div>
+
+<script src="script.js"></script>
+
 </body>
 </html>

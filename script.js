@@ -77,7 +77,7 @@ function calculate() {
 }
 
 function evaluateExpression(input) {
-    const tokens = input.match(/\d*\.?\d+%?|[()+\-*\/]/g);
+    let tokens = input.match(/\d*\.?\d+%?|[()+\-*\/]/g);
 
     if (!tokens || tokens.join("") !== input) {
         throw new Error("Invalid input");
@@ -178,8 +178,6 @@ function evaluateExpression(input) {
 
     return result;
 }
-
-// Keyboard support
 document.addEventListener("keydown", function(event) {
     const key = event.key;
 

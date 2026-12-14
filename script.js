@@ -1,5 +1,4 @@
 let expression = "";
-
 const display = document.getElementById("display");
 const history = document.getElementById("history");
 
@@ -43,57 +42,43 @@ function deleteLast() {
 expression = expression.slice(0, -1);
 updateDisplay();
 }
-
 function percentage() {
 if (expression) {
 expression += "%";
 updateDisplay();
 }
 }
-
 function toggleSign() {
 if (!expression) return;
-
 expression = "-(" + expression + ")";
 updateDisplay();
-
 }
-
 function calculate() {
 if (!expression) return;
-
 try {
     const result = evaluateExpression(expression);
 
     if (!Number.isFinite(result)) {
         throw new Error("Invalid calculation");
     }
-
     history.textContent = expression + " =";
     expression = String(Number(result.toFixed(10)));
     updateDisplay();
-
 } catch (error) {
     display.value = "Error";
     expression = "";
 }
-
 }
-
 function evaluateExpression(input) {
-let tokens = input.match(/\d*.?\d+%?|[()+-*/]/g);
-
+let tokens = input.match(/\d*\.?\d+%?|[()+\-*/]/g);
 if (!tokens || tokens.join("") !== input) {
     throw new Error("Invalid input");
 }
-
-// Automatic multiplication for brackets
 let prepared = [];
 
 for (let i = 0; i < tokens.length; i++) {
     const current = tokens[i];
     const previous = prepared[prepared.length - 1];
-
     if (
         previous &&
         (current === "(" && (/[\d)%]/.test(previous)) ||
@@ -104,44 +89,32 @@ for (let i = 0; i < tokens.length; i++) {
 
     prepared.push(current);
 }
-
 tokens = prepared;
 let position = 0;
-
 function parseExpression() {
     let value = parseTerm();
-
     while (tokens[position] === "+" || tokens[position] === "-") {
         const operator = tokens[position++];
         const next = parseTerm();
-
         value = operator === "+" ? value + next : value - next;
     }
-
-    return value;
+   return value;
 }
 
 function parseTerm() {
     let value = parseFactor();
-
     while (tokens[position] === "*" || tokens[position] === "/") {
         const operator = tokens[position++];
         const next = parseFactor();
-
-        value = operator === "*" ? value * next : value / next;
+      value = operator === "*" ? value * next : value / next;
     }
-
     return value;
 }
-
 function parseFactor() {
     const token = tokens[position++];
-
     if (token === "+") return parseFactor();
     if (token === "-") return -parseFactor();
-
     let value;
-
     if (token === "(") {
         value = parseExpression();
 
@@ -158,20 +131,15 @@ function parseFactor() {
         throw new Error("Invalid expression");
     }
 
-    return value;
+   return value;
 }
-
 const result = parseExpression();
 
 if (position !== tokens.length) {
     throw new Error("Invalid expression");
 }
-
 return result;
-
 }
-
-// Keyboard support
 document.addEventListener("keydown", function(event) {
 const key = event.key;
 

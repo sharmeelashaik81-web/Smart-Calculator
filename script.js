@@ -26,7 +26,6 @@ expression += operator;
 updateDisplay();
 
 }
-
 function appendBracket(bracket) {
 expression += bracket;
 updateDisplay();
